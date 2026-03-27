@@ -1,0 +1,110 @@
+---
+description: Master engineering standards — full-stack (Next.js, NestJS), TDD, OWASP, Yarn, performance
+alwaysApply: true
+---
+
+# Master Project Rules
+
+Stack: Next.js (frontend), NestJS (backend), TypeScript, Tailwind, shadcn/ui, Zustand, Prisma, PostgreSQL. Testing: Jest, Cypress. CI/CD: GitLab.
+
+All rules below are mandatory. Violations block merge, commit, or completion of work.
+
+---
+
+## Package Management
+
+- Use `yarn` as the sole package manager for installing, adding, removing, and running scripts.
+- Do not use `npm`, `pnpm`, `bun`, or other package managers for dependency or script execution in this repository.
+- Define and maintain every script so it runs correctly under Yarn.
+- Commit the Yarn lockfile (`yarn.lock`); do not replace it with another lockfile format.
+
+---
+
+## Code Reusability and Architecture
+
+- Implement every UI element as a reusable component; do not leave one-off inline UI that duplicates patterns elsewhere without extracting a component.
+- Extract duplicated logic into hooks, utilities, or shared packages; do not copy-paste identical or near-identical logic across files.
+- Organize code by feature modules (feature-based structure); do not scatter feature logic across unrelated directories without modular boundaries.
+- Build and extend the shared UI layer using shadcn/ui patterns and primitives; do not bypass the shared component library for equivalent UI without a documented exception.
+
+---
+
+## Performance
+
+- Lazy-load components and routes where Next.js and the runtime allow it; use dynamic imports for heavy client components and heavy route segments.
+- Memoize components and derived values when profiling or clear render churn indicates unnecessary re-renders; use Zustand selectors to narrow subscriptions; do not subscribe the full store when a slice suffices.
+- Optimize images via Next.js image conventions, appropriate formats, and sizing; do not ship unoptimized large assets without justification.
+- Batch and cache API calls where duplication exists; do not fire redundant identical requests without deduplication or caching strategy.
+- Implement UI and data-loading patterns that target strong Lighthouse performance scores; do not ship changes that knowingly regress critical performance metrics without remediation.
+
+---
+
+## Testing (TDD Mandatory)
+
+- Write automated tests before implementing production code for every new behavior or bugfix (red–green–refactor); do not merge implementation-only changes for required coverage areas.
+- Frontend: provide Jest unit tests for every component; provide integration tests for critical flows; use Cypress for visual regression on agreed baseline screens or components.
+- Backend: provide Jest (or project-standard) unit tests for every service, controller, and module; provide a unit-level test for every HTTP API endpoint that asserts status, validation, and RBAC behavior as applicable.
+- E2E: Cypress must cover every critical user journey defined for the release; do not mark a feature complete without its tests.
+- Treat a feature as incomplete until its tests exist, pass locally, and pass in CI.
+
+---
+
+## Validation and Data Integrity
+
+- Validate all external and user input on the client with Zod schemas; do not submit unchecked data to APIs.
+- Re-validate every request on the server with Zod (or equivalent strict validation) aligned to the API contract; do not rely on client validation as the only check.
+- Keep frontend and backend types and schemas in sync; use shared types or codegen where the repo provides them; do not drift types across the boundary.
+
+---
+
+## Security (OWASP)
+
+- Follow OWASP Top 10 controls in design, implementation, and review; do not ship known violations.
+- Sanitize and validate all inputs at trust boundaries; encode output context-appropriately to prevent XSS; use CSRF protection for state-changing browser requests where the architecture uses cookies or session-bound actions.
+- Use parameterized queries or Prisma exclusively for database access; do not concatenate user input into SQL or raw query strings.
+- Store secrets only in environment variables or the platform secret store; do not commit secrets or embed them in source.
+- Implement authentication, session handling, and token lifecycle per project security baseline; do not expose session identifiers or tokens in URLs or logs.
+- Apply rate limiting and abuse controls on public and sensitive endpoints; do not leave unbounded high-cost endpoints exposed without limits.
+- Enforce RBAC at API and service layers; do not return data or perform actions based on client claims without server-side authorization checks.
+- Strip sensitive fields from API responses; do not return passwords, full payment PAN, or other forbidden fields.
+
+---
+
+## API and Backend (NestJS)
+
+- Validate every inbound request with DTOs and `class-validator`/`class-transformer` or the project’s strict validation pipe equivalent; reject invalid payloads with consistent error shapes.
+- Attach automated tests to every endpoint before merge; no endpoint ships without tests.
+- Enforce RBAC on every endpoint that handles protected resources; use guards consistently.
+- Keep controllers free of business logic; implement logic in injectable services.
+- Centralize exception mapping and logging; do not return stack traces or internal details to clients in production responses.
+
+---
+
+## State Management
+
+- Use Zustand for global client state; do not introduce alternate global state libraries without explicit project approval.
+- Keep global state minimal; colocate state in components or hooks when it is not shared across distant parts of the tree.
+- Do not store server-authoritative or sensitive data in client global state beyond what the UI requires.
+
+---
+
+## Git and Local Quality Gates
+
+- Run Husky pre-commit hooks on every commit; hooks must run ESLint and Prettier (or the project formatter) and the test suite (or the agreed subset); fix failures before committing.
+- Do not bypass hooks with `--no-verify` except in documented emergency procedures reviewed after the fact.
+- Enforce ESLint and Prettier repository-wide; do not commit files that fail lint or format checks.
+
+---
+
+## CI/CD (GitLab)
+
+- The default pipeline installs dependencies with Yarn only.
+- The pipeline runs lint, typecheck (if configured), unit tests, integration tests, and E2E tests where applicable for the change; any failing step fails the pipeline.
+- Block merge on non-green pipelines; do not merge with failing jobs.
+
+---
+
+## Agent and Contributor Obligations
+
+- Read `node_modules/next/dist/docs/` for Next.js APIs used in this repo before relying on training-data defaults; heed deprecation notices.
+- Generated code, human-written code, and refactors comply with every rule in this document; partial compliance is non-compliance.

@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: High-Perf Next Starter API
+  description: |
+    HTTP API surface for this Next.js app. NextAuth routes live under `/api/auth/*`.
+    Update this file as you add route handlers under `app/api/`.
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+    description: Local (Express + Next)
+paths:
+  /api/auth/{catchAll}:
+    parameters:
+      - name: catchAll
+        in: path
+        required: true
+        schema:
+          type: string
+        description: NextAuth catch-all (e.g. `signin`, `callback`, `session`, `csrf`)
+    get:
+      summary: NextAuth GET actions
+      tags: [Auth]
+      responses:
+        "200":
+          description: HTML or JSON depending on action
+        "302":
+          description: Redirect (e.g. OAuth)
+    post:
+      summary: NextAuth POST actions
+      tags: [Auth]
+      responses:
+        "200":
+          description: JSON or redirect body
+        "302":
+          description: Redirect
+  /api/health:
+    get:
+      summary: Liveness probe
+      tags: [System]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  uptime:
+                    type: number
+components: {}

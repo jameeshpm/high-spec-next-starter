@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/cypress/videos
+/cypress/screenshots
+/cypress/downloads
 
 # next.js
 /.next/
@@ -19,6 +22,9 @@
 
 # production
 /build
+
+# lighthouse (generated)
+reports/*.html
 
 # misc
 .DS_Store
@@ -32,10 +38,17 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
+
+# Prisma (generated client; run `yarn db:generate`)
+/backend/generated
 next-env.d.ts
+
+# storybook
+storybook-static

@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+build
+coverage
+.git
+.husky
+storybook-static
+*.md
+.env*
+cypress
+__tests__
+stories
+.reports
